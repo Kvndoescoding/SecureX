@@ -2,7 +2,7 @@
 # Only change the telegram section — everything else has sane defaults.
 
 telegram:
-  bot_token: "8768330846:AAEce9rXLFOB294knlCObDnTygH2a6-t0DM"
+  bot_token: "Insert your token"
 
 detection:
   model: "yolov8n.pt"
