@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SecureX{% endblock %}
+
+{% block head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.4/socket.io.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-2">
+        <div>
+            <h1 style="font-family:var(--mono);font-size:24px;font-weight:700;">Dashboard</h1>
+            <p class="text-sm text-muted mt-1">{{ user.email }}</p>
+        </div>
+        <div class="flex gap-1">
+            <button class="btn btn-ghost btn-sm" onclick="openTelegramModal()">📱 Telegram</button>
+            <button class="btn btn-primary btn-sm" onclick="openAddCameraModal()">+ Add Camera</button>
+        </div>
+    </div>
+
+    <!-- Telegram status banner -->
+    {% if not user.telegram_chat_id %}
+    <div class="error-msg mb-2" style="background:#ffaa0015;border-color:#ffaa0040;color:var(--warn);">
+        ⚠️ Telegram not connected — you won't receive alerts on your phone.
+        <a href="#" onclick="openTelegramModal();return false;" style="color:var(--warn);text-decoration:underline;">Set it up now</a>
+    </div>
+    {% else %}
+    <div class="success-msg mb-2">
+        ✅ Telegram connected as @{{ user.telegram_username }}
+    </div>
+    {% endif %}
+
+    <!-- Camera Grid -->
+    <div class="card mb-2">
+        <div class="card-title flex justify-between items-center">
+            <span>Live Cameras</span>
+            <span id="cam-count" class="badge badge-live">{{ cameras|length }} active</span>
+        </div>
+
+        <div id="camera-grid" class="grid-3">
+            {% if cameras %}
+                {% for cam in cameras %}
+                <div class="cam-card" id="card-{{ cam.cam_id }}">
+                    <div class="cam-feed">
+                        {% if cam.alive %}
+                        <img src="/video/{{ cam.cam_id }}" alt="{{ cam.name }}" loading="lazy">
+                        <div class="cam-overlay">
+                            <span class="cam-name">{{ cam.name }}</span>
+                            <span class="cam-stats">
+                                <span class="badge badge-live" style="font-size:10px;">LIVE</span>
+                                {{ cam.fps }} FPS
+                            </span>
+                        </div>
+                        {% else %}
+                        <div class="cam-offline">OFFLINE</div>
+                        {% endif %}
+                    </div>
+                    <div class="flex justify-between items-center" style="padding:8px 4px;">
+                        <span class="text-sm text-muted">{{ cam.zone }}</span>
+                        <button class="btn btn-danger btn-sm"
+                                onclick="removeCamera('{{ cam.cam_id }}')">Remove</button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="grid-column:1/-1;text-align:center;padding:60px 20px;">
+                    <p style="font-size:48px;margin-bottom:16px;">📷</p>
+                    <p style="font-size:16px;color:var(--text2);margin-bottom:16px;">No cameras yet</p>
+                    <button class="btn btn-primary" onclick="openAddCameraModal()">+ Add your first camera</button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Alerts Feed -->
+    <div class="card">
+        <div class="card-title flex justify-between items-center">
+            <span>Recent Alerts</span>
+            <span class="badge badge-alert" id="alert-count">{{ alerts|length }}</span>
+        </div>
+        <div id="alerts-feed" style="max-height:400px;overflow-y:auto;">
+            {% if alerts %}
+                {% for a in alerts|reverse %}
+                <div class="alert-item">
+                    <span class="alert-time">{{ a.timestamp }}</span>
+                    <div class="alert-body">
+                        <div class="alert-reason">{{ a.reason }}</div>
+                        <div class="alert-cam">{{ a.camera }} — {{ a.zone }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-center text-muted" style="padding:40px;">No alerts yet. Monitoring in progress...</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- ── Add Camera Modal ──────────────────────── -->
+<div class="modal-overlay" id="add-camera-modal">
+    <div class="modal">
+        <h2>Add Camera</h2>
+
+        <div class="form-group">
+            <label>Camera name</label>
+            <input type="text" id="cam-name" class="input" placeholder="Front Porch" value="My Camera">
+        </div>
+
+        <div class="form-group">
+            <label>Source</label>
+            <input type="text" id="cam-source" class="input" placeholder="0">
+            <p class="text-sm text-muted mt-1">
+                <strong>Webcam:</strong> Enter <code>0</code> (or 1, 2 for extra webcams)<br>
+                <strong>Phone (Iriun/DroidCam):</strong> Install the app, then enter the webcam index (usually <code>1</code> or <code>2</code>) or the IP URL shown in the app<br>
+                <strong>IP camera:</strong> <code>rtsp://user:pass@192.168.1.x:554/stream</code><br>
+                <strong>Video file:</strong> <code>./path/to/video.mp4</code>
+            </p>
+        </div>
+
+        <div class="form-group">
+            <label>Zone</label>
+            <input type="text" id="cam-zone" class="input" placeholder="porch" value="default">
+        </div>
+
+        <div id="cam-add-error" class="error-msg" style="display:none;"></div>
+        <div id="cam-add-success" class="success-msg" style="display:none;"></div>
+
+        <div class="flex gap-1" style="justify-content:flex-end;">
+            <button class="btn btn-ghost" onclick="closeAddCameraModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="addCamera()" id="add-cam-btn">Add Camera</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── Telegram Modal ────────────────────────── -->
+<div class="modal-overlay" id="telegram-modal">
+    <div class="modal">
+        <h2>📱 Connect Telegram</h2>
+        <p class="text-sm text-muted mb-2">Get alerts sent directly to your Telegram when suspicious activity is detected.</p>
+
+        <div class="card" style="background:var(--bg);margin-bottom:20px;">
+            <p class="text-sm" style="line-height:1.8;">
+                <strong>Step 1:</strong> Open Telegram and search for your SecureX bot<br>
+                <strong>Step 2:</strong> Send it any message (e.g. "hello")<br>
+                <strong>Step 3:</strong> Enter your Telegram username below
+            </p>
+        </div>
+
+        <div class="form-group">
+            <label>Your Telegram username</label>
+            <input type="text" id="tg-username" class="input"
+                   placeholder="@your_username" value="{{ user.telegram_username or '' }}">
+        </div>
+
+        <div id="tg-result" style="display:none;" class="mb-2"></div>
+
+        <div class="flex gap-1" style="justify-content:flex-end;">
+            <button class="btn btn-ghost" onclick="closeTelegramModal()">Close</button>
+            <button class="btn btn-primary" onclick="connectTelegram()" id="tg-btn">Connect</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Modals ──
+function openAddCameraModal() { document.getElementById('add-camera-modal').classList.add('active'); }
+function closeAddCameraModal() { document.getElementById('add-camera-modal').classList.remove('active'); }
+function openTelegramModal() { document.getElementById('telegram-modal').classList.add('active'); }
+function closeTelegramModal() { document.getElementById('telegram-modal').classList.remove('active'); }
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
+});
+
+// ── Add Camera ──
+async function addCamera() {
+    const btn = document.getElementById('add-cam-btn');
+    const errDiv = document.getElementById('cam-add-error');
+    const okDiv = document.getElementById('cam-add-success');
+    errDiv.style.display = 'none';
+    okDiv.style.display = 'none';
+    btn.textContent = 'Adding...';
+    btn.disabled = true;
+
+    const name = document.getElementById('cam-name').value.trim();
+    const source = document.getElementById('cam-source').value.trim();
+    const zone = document.getElementById('cam-zone').value.trim() || 'default';
+
+    try {
+        const res = await fetch('/api/cameras/add', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name, source, zone})
+        });
+        const data = await res.json();
+        if (data.alive) {
+            okDiv.textContent = `${name} is live!`;
+            okDiv.style.display = 'block';
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            errDiv.textContent = `Could not open camera source: ${source}. Check the value and try again.`;
+            errDiv.style.display = 'block';
+        }
+    } catch(e) {
+        errDiv.textContent = 'Network error. Is the server running?';
+        errDiv.style.display = 'block';
+    }
+    btn.textContent = 'Add Camera';
+    btn.disabled = false;
+}
+
+// ── Remove Camera ──
+async function removeCamera(camId) {
+    if (!confirm('Remove this camera?')) return;
+    await fetch('/api/cameras/remove', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({cam_id: camId})
+    });
+    document.getElementById('card-' + camId)?.remove();
+}
+
+// ── Telegram Connect ──
+async function connectTelegram() {
+    const btn = document.getElementById('tg-btn');
+    const result = document.getElementById('tg-result');
+    const username = document.getElementById('tg-username').value.trim();
+    if (!username) return;
+
+    btn.textContent = 'Connecting...';
+    btn.disabled = true;
+    result.style.display = 'none';
+
+    try {
+        const res = await fetch('/api/telegram/setup', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({telegram_username: username})
+        });
+        const data = await res.json();
+        result.style.display = 'block';
+        if (data.ok) {
+            result.className = 'success-msg mb-2';
+            result.textContent = data.message;
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            result.className = 'error-msg mb-2';
+            result.textContent = data.message;
+        }
+    } catch(e) {
+        result.className = 'error-msg mb-2';
+        result.textContent = 'Network error.';
+        result.style.display = 'block';
+    }
+    btn.textContent = 'Connect';
+    btn.disabled = false;
+}
+
+// ── SocketIO for live alerts ──
+const socket = io('/live');
+socket.on('alert', function(data) {
+    const feed = document.getElementById('alerts-feed');
+    const noAlerts = feed.querySelector('.text-center');
+    if (noAlerts) noAlerts.remove();
+
+    const div = document.createElement('div');
+    div.className = 'alert-item';
+    div.innerHTML = `
+        <span class="alert-time">${data.time}</span>
+        <div class="alert-body">
+            <div class="alert-reason">${data.reason}</div>
+            <div class="alert-cam">${data.camera} — ${data.zone}</div>
+        </div>`;
+    feed.insertBefore(div, feed.firstChild);
+
+    // Update count
+    const count = document.getElementById('alert-count');
+    count.textContent = parseInt(count.textContent || 0) + 1;
+});
+</script>
+{% endblock %}

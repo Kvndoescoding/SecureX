@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sign up — SecureX{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-box">
+        <div class="auth-header">
+            <h1>Sign up</h1>
+            <p>Create your account to start monitoring.</p>
+        </div>
+
+        {% if error %}
+        <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        <div class="card">
+            <form method="POST" action="/signup">
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input type="email" name="email" id="email" class="input"
+                           placeholder="you@example.com" required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label for="telegram">Telegram username</label>
+                    <input type="text" name="telegram" id="telegram" class="input"
+                           placeholder="@your_username">
+                    <p class="text-sm text-muted mt-1">
+                        So our bot can send you alerts. You can set this up later too.
+                    </p>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%">Create account</button>
+            </form>
+
+            <p class="text-center text-sm text-muted mt-3">
+                Already have an account? <a href="/login">Log in</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

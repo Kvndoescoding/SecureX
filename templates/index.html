@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}SecureX — AI Security Monitoring{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Your cameras.<br><span>AI-powered</span> security.</h1>
+    <p>Connect your webcams, phone cameras, or IP cameras. SecureX watches for suspicious activity and alerts you instantly on Telegram.</p>
+    <div class="hero-actions">
+        <a href="/signup" class="btn btn-primary">Get started — free</a>
+        <a href="/login" class="btn btn-ghost">Log in</a>
+    </div>
+</div>
+
+<div class="features">
+    <div class="feature-card">
+        <div class="feature-icon">📷</div>
+        <h3>Any camera</h3>
+        <p>USB webcams, phone cameras (Iriun, DroidCam), RTSP IP cameras — if it streams video, SecureX can watch it.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>YOLOv8 detection</h3>
+        <p>Real-time person tracking, weapon detection, loitering analysis, crowd monitoring, and night-watch mode.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Telegram alerts</h3>
+        <p>Get instant photo alerts on your phone when suspicious activity is detected. No app to install.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Multi-camera</h3>
+        <p>Monitor multiple cameras from a single dashboard. Front porch, backyard, garage — all in one view.</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+# SecureX Web v2.0 — Config
+# Only change the telegram section — everything else has sane defaults.
+
+telegram:
+  bot_token: "8768330846:AAEce9rXLFOB294knlCObDnTygH2a6-t0DM"
+
+detection:
+  model: "yolov8n.pt"
+  confidence_threshold: 0.40
+  person_confidence: 0.50
+  target_classes:
+    - "person"
+    - "knife"
+    - "scissors"
+    - "baseball bat"
+    - "backpack"
+    - "suitcase"
+    - "handbag"
+
+suspicious_activity:
+  loiter_time_sec: 15
+  max_persons: 3
+  restricted_hours:
+    enabled: true
+    start: "23:00"
+    end: "05:00"
+
+alerts:
+  cooldown_sec: 60
+  snapshot_dir: "./snapshots"
+  include_bounding_boxes: true
+  max_snapshots: 500
+  jpeg_quality: 85
+
+server:
+  host: "0.0.0.0"
+  port: 5000
+  secret_key: "securex-change-this-in-production"

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Log in — SecureX{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-box">
+        <div class="auth-header">
+            <h1>Log in</h1>
+            <p>Welcome back.</p>
+        </div>
+
+        {% if error %}
+        <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        <div class="card">
+            <form method="POST" action="/login">
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input type="email" name="email" id="email" class="input"
+                           placeholder="you@example.com" required autofocus>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%">Log in</button>
+            </form>
+
+            <p class="text-center text-sm text-muted mt-3">
+                Don't have an account? <a href="/signup">Sign up</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

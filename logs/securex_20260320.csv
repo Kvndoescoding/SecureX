@@ -1,0 +1,32 @@
+timestamp,type,camera,zone,reason,detections,user
+2026-03-20 14:09:19,SYSTEM,-,-,Server started,,
+2026-03-20 14:09:40,SYSTEM,-,-,Camera added: My Camera,,kevinvarghesekins@gmail.com
+2026-03-20 14:10:05,ALERT,My Camera,default,LOITERING: Person #1 for 15s,person(82%),kevinvarghesekins@gmail.com
+2026-03-20 14:11:12,ALERT,My Camera,default,LOITERING: Person #1 for 15s,person(91%),kevinvarghesekins@gmail.com
+2026-03-20 14:12:12,ALERT,My Camera,default,LOITERING: Person #1 for 24s,person(90%),kevinvarghesekins@gmail.com
+2026-03-20 14:13:16,SYSTEM,-,-,Server started,,
+2026-03-20 14:13:37,SYSTEM,-,-,Camera added: Front porch,,kevinvarghesekins@gmail.com
+2026-03-20 14:13:53,ALERT,Front porch,default,LOITERING: Person #1 for 15s,person(87%),kevinvarghesekins@gmail.com
+2026-03-20 14:14:54,ALERT,Front porch,default,LOITERING: Person #1 for 15s,person(89%),kevinvarghesekins@gmail.com
+2026-03-20 14:16:00,ALERT,Front porch,default,LOITERING: Person #10 for 15s,person(71%),kevinvarghesekins@gmail.com
+2026-03-20 14:17:41,SYSTEM,-,-,Server started,,
+2026-03-20 14:18:48,SYSTEM,-,-,Camera added: My Camera,,kevinvarghesekins@gmail.com
+2026-03-20 14:20:22,ALERT,My Camera,default,LOITERING: Person #11 for 15s,person(90%),kevinvarghesekins@gmail.com
+2026-03-20 14:21:22,ALERT,My Camera,default,LOITERING: Person #11 for 75s,person(91%),kevinvarghesekins@gmail.com
+2026-03-20 14:33:39,SYSTEM,-,-,Server started,,
+2026-03-20 14:33:52,SYSTEM,-,-,Camera added: My Camera,,kevinvarghesekins@gmail.com
+2026-03-20 14:39:05,SYSTEM,-,-,Server started,,
+2026-03-20 14:39:42,SYSTEM,-,-,Camera added: My Camera,,kevinvarghesekins@gmail.com
+2026-03-20 14:39:58,ALERT,My Camera,default,LOITERING: Person #1 for 15s,person(86%),kevinvarghesekins@gmail.com
+2026-03-20 14:42:58,SYSTEM,-,-,Server started,,
+2026-03-20 14:43:30,SYSTEM,-,-,Camera added: My Camera,,kevin@test.com
+2026-03-20 14:44:08,ALERT,My Camera,default,WEAPON: knife (43%),person(88%); knife(43%),kevin@test.com
+2026-03-20 14:45:26,ALERT,My Camera,default,LOITERING: Person #41 for 15s,person(88%),kevin@test.com
+2026-03-20 14:46:26,ALERT,My Camera,default,LOITERING: Person #41 for 54s,person(91%),kevin@test.com
+2026-03-20 15:25:39,SYSTEM,-,-,Server started,,
+2026-03-20 15:25:51,SYSTEM,-,-,Camera added: My Camera,,kevin@test.com
+2026-03-20 15:26:03,ALERT,My Camera,default,WEAPON: baseball bat (66%),person(91%); baseball bat(66%),kevin@test.com
+2026-03-20 15:27:25,ALERT,My Camera,default,WEAPON: knife (74%),person(78%); knife(74%),kevin@test.com
+2026-03-20 15:35:32,SYSTEM,-,-,Server started,,
+2026-03-20 15:42:00,SYSTEM,-,-,Camera added: My Camera,,kevinkins41@gmail.com
+2026-03-20 15:42:12,ALERT,My Camera,default,WEAPON: knife (40%),person(75%); knife(40%),kevinkins41@gmail.com
